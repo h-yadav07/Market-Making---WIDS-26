@@ -20,8 +20,10 @@ def total_cost(trades):
              total_cost([]) -> 0
     Hint: loop over the list and unpack each tuple:  for price, qty in trades:
     """
-    # TODO
-    raise NotImplementedError("warm-up: write total_cost")
+    total = 0
+    for trade in trades:
+        total+=trade[0]*trade[1]
+    return total
 
 
 def count_sides(orders):
@@ -33,8 +35,13 @@ def count_sides(orders):
                           {"side": "buy", "qty": 1}])  -> {"buy": 6, "sell": 2}
              count_sides([]) -> {"buy": 0, "sell": 0}
     """
-    # TODO
-    raise NotImplementedError("warm-up: write count_sides")
+    total = {"buy":0 , "sell" : 0}
+    for dicts in orders:
+        if(dicts["side"] == "buy"):
+            total["buy"]+=dicts["qty"]
+        else:
+            total["sell"]+=dicts["qty"]
+    return total
 
 
 def best_quotes(bids, asks):
@@ -45,9 +52,22 @@ def best_quotes(bids, asks):
     Example: best_quotes([99, 100, 98], [102, 101, 103]) -> (100, 101)
              best_quotes([], [101]) -> (None, 101)
     """
-    # TODO
-    raise NotImplementedError("warm-up: write best_quotes")
-
+    best_bid = None
+    best_ask = None
+    for bid in bids:
+        if(best_bid is None):
+            best_bid = bid
+        else:
+            if(bid>best_bid):
+                best_bid = bid
+    for ask in asks:
+        if(best_ask is None):
+            best_ask = ask
+        else:
+            if(best_ask>ask):
+                best_ask = ask
+    
+    return (best_bid,best_ask)
 
 def clean_prices(raw):
     """`raw` is a list of strings from a messy data file. Some aren't numbers.
@@ -57,9 +77,14 @@ def clean_prices(raw):
     Example: clean_prices(["101.5", "", "N/A", "99"]) -> [101.5, 99.0]
     Hint: float("N/A") raises a ValueError. Look up try / except.
     """
-    # TODO
-    raise NotImplementedError("warm-up: write clean_prices")
-
+    final_list = []
+    for data in raw:
+        try:
+            temp = float(data)
+            final_list.append(temp)
+        except ValueError:
+            continue
+    return final_list
 
 # ====================== Part B: NumPy (no loops!) ======================
 # In every function below, the input is a NumPy array.
@@ -73,8 +98,8 @@ def returns(prices):
              (0.1 means +10%)
     Hint: prices[1:] and prices[:-1] are the array shifted by one.
     """
-    # TODO
-    raise NotImplementedError("warm-up: write returns")
+    frac = (prices[1: ] - prices[ :-1])/prices[ :-1]
+    return frac
 
 
 def moving_average(prices, window):
@@ -84,8 +109,11 @@ def moving_average(prices, window):
     Example: moving_average(np.array([1, 2, 3, 4, 5]), 3) -> array([2., 3., 4.])
     Hint: np.cumsum helps, or look up np.convolve. A loop is fine here if you're stuck.
     """
-    # TODO
-    raise NotImplementedError("warm-up: write moving_average")
+    temp = np.cumsum(prices)
+    output = temp[window-1:]
+    output[1:]-= temp[:len(prices)-window]
+    output/=window
+    return output
 
 
 def big_moves(prices, threshold):
@@ -95,8 +123,10 @@ def big_moves(prices, threshold):
     Example: big_moves(np.array([100, 101, 105, 104, 98]), 2) -> array([2, 4])
     Hint: np.diff, np.abs, then a boolean mask with np.where. Mind the off-by-one!
     """
-    # TODO
-    raise NotImplementedError("warm-up: write big_moves")
+    a = np.abs(np.diff(prices))
+    output = np.where(a > threshold)[0]
+    output+=1
+    return output
 
 
 def normalize(x):
@@ -105,8 +135,8 @@ def normalize(x):
 
     Example: normalize(np.array([1, 2, 3])) -> array([-1.2247, 0., 1.2247])
     """
-    # TODO
-    raise NotImplementedError("warm-up: write normalize")
+    output = (x - np.mean(x))/np.std(x)
+    return output
 
 
 def max_drawdown(pnl):
@@ -117,5 +147,9 @@ def max_drawdown(pnl):
              max_drawdown(np.array([1, 2, 3])) -> 0            (never fell)
     Hint: np.maximum.accumulate(pnl) gives the highest value seen so far at each step.
     """
-    # TODO
-    raise NotImplementedError("warm-up: write max_drawdown")
+    a = np.diff(pnl)
+    b = a[ a < 0]
+    if(len(b)==0):
+        return 0
+    b = np.abs(b)
+    return np.max(b)

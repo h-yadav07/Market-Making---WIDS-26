@@ -16,8 +16,7 @@ def mid_price(bid, ask):
 
     Example: mid_price(400, 450) -> 425.0
     """
-    # TODO
-    raise NotImplementedError("Task 1: write mid_price")
+    return bid + (ask-bid)/2
 
 
 def spread(bid, ask):
@@ -25,8 +24,7 @@ def spread(bid, ask):
 
     Example: spread(400, 450) -> 50
     """
-    # TODO
-    raise NotImplementedError("Task 1: write spread")
+    return ask-bid
 
 
 # ---------- Task 2: a price simulator ----------
@@ -42,8 +40,11 @@ def random_walk(n_steps, start=100.0, step_size=1.0, seed=None):
 
     Example: random_walk(3, start=100) might give [100, 101, 100, 99]
     """
-    # TODO
-    raise NotImplementedError("Task 2: write random_walk")
+    rng = np.random.default_rng(seed)
+    changes = rng.choice([step_size,step_size*-1],size = n_steps)
+    output = np.full((n_steps+1,),start,dtype=float)
+    output[1:]+=np.cumsum(changes)
+    return output
 
 
 # ---------- Task 3: your first market maker ----------
@@ -65,5 +66,34 @@ def simulate_market_maker(prices, half_spread, trade_prob, seed=None):
 
     Returns two NumPy arrays, each the same length as `prices`.
     """
-    # TODO
-    raise NotImplementedError("Task 3: write simulate_market_maker")
+    rng = np.random.default_rng(seed)
+    total_steps = len(prices)
+    cash = 0
+    pnl = np.zeros(total_steps)
+    inventory = np.zeros(total_steps)
+    for t in range(total_steps):
+        u = rng.random()
+        if u < trade_prob:
+            bid = prices[t] - half_spread
+            cash-=bid
+            if t==0:
+                inventory[t]+=1
+            else:
+                inventory[t]=inventory[t-1]+1
+            pnl[t]= cash + inventory[t]*prices[t]
+        elif u < 2*trade_prob:
+            ask = prices[t] + half_spread
+            cash+=ask
+            if t==0:
+               inventory[t]-=1
+            else:
+                inventory[t]=inventory[t-1]-1
+            pnl[t]= cash + inventory[t]*prices[t]
+        else:
+            if t==0 :
+                inventory[t]=0
+            else:
+                inventory[t]=inventory[t-1]
+            pnl[t] = cash + inventory[t]*prices[t]
+            
+    return (pnl,inventory)

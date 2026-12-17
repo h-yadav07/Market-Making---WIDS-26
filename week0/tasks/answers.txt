@@ -6,8 +6,8 @@ Run `python week0/tasks/plot.py` and look at the plot. Answer in 2–3 lines eac
 
 1. Your market maker earns the spread on every trade. So why doesn't its PnL only go up?
 
-Your answer:
+Your answer: Even if i earned the spread on every trade a falling stock price multiplied with the inventory can result in loss so the graph can come down
 
 2. Look at the inventory line. What does it do over time, and why could that be dangerous?
 
-Your answer:
+Your answer: At some times it grows very high and low , which is dangerous because even a slight drop in price while having a large inventory can result in significant loss (and similarly for very low inventory)
