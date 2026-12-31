@@ -1,28 +1,29 @@
 Week 1 quiz: your answers 🧠
 (Questions are in week1/quiz.pdf. No marks, no answer key: just your thinking.)
 
-Name:
+Name: Harshit Yadav
 
 Part A: multiple choice (write a, b, c or d)
-1.
-2.
-3.
-4.
-5.
-6.
-7.
-8.
-9.
-10.
+1.c
+2.d
+3.a
+4.c
+5.d
+6.b
+7.b
+8.c
+9.a
+10.d
 
 Part B: short answers (3-5 lines each)
 
-1.
+1.Both things are true, this can be simply explained by using the fact that limit orders provide better price but doesn't gaurantee execution on the other hand Market order gaurantee's you execution but not necessari;y the best price. In the given example Jill didn't got the trade at his limit price so he had to improve his price after market rise to get the trade. had the prices went down he would have got his trade executed and hence a better price compared to market order. If he had placed market order he would have secured the trade surely regardless of the fact the prices goes up or down.  
 
-2.
+2.In FIFO I would prefer to submit what I want and try to submit earlier whereas in pro rata I might have to submit a larger order to get more share in order list to get the desired amount instead of getting short on number. Hence pro rata matching pushes the traders to submit orders larger than the number they want. It could be a problem for the market because it can create a fake volume in the market because of inflated number in most orders.
 
-3.
+3. when the markets become volatile the price becomes uncertain and careful limit traders moves there limits away from market to prevent any uncertain loss due to volatility. Hence the bid-ask spread widen. Example if the best bid was $99.50 and best ask was $100.0 and the market starts becoming volatile then traders who wanted to buy fear buying at a higher price shift there bids and best bid becomes $98.50 whereas the sellers fear selling at a low price shifts away and say the best ask becomes $100.80 hence the spread becomes $2.30 from $0.50 a $1.8 increase !!
 
-4.
+4.we can calculate the surplus for each trader in both markets. more the surplus the better the trade for the trader. In continuous market the surplus was: Bea - 0.0 , Sam - 0.0 , Ben - 0.0 , Sol - 0.2 , Stu - 0.0 , Bif - 4a-80.6(assuming a is what he actually values the stock),Bob - 0.0 , Sue - 0.2 , Bud - 0.0 .Now for Single price auction : Bea - 0.0 , Sam - 0.0 , Ben - 0.0 , Sol - 0.2 , Stu- 0.0, Bif - 4a-80.0 , Bob-0.2 ,Sue-0.0 , Bud - 0.0.   Now comparing the difference(surplus in Single price Auction-Continuous) Single price auction has net +0.6 surplus more than continuous market implies volume is not always better. Also personal gain/loss depend on the situation like here Bif and Bob gain in Single price auction whereas Sue gets better deal in Continous price market.Another dimension is that some traders who traded in Continous market couldn't have traded in Single price auction(eg. Sam,Stu).
 
-5.
+5. (i)If suddenly a large number of buy or sell orders come in market (possibily because of some news). If the bots go too slow then he might end up getting too long(or too short) when price is falling(or price is increasing).
+   (ii)If the price starts fluctuating too much (spreads becomes too wide). The bot might end up having losses due to uncertainity in price if its too slow. 

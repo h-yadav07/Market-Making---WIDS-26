@@ -88,33 +88,91 @@ class OrderBook:
 
     def best_bid(self):
         # TODO
-        raise NotImplementedError("write best_bid")
+        if not self.bids :
+            return None
+        else:
+            return max(self.bids)
 
     def best_ask(self):
         # TODO
-        raise NotImplementedError("write best_ask")
+        if not self.asks:
+            return None
+        else:
+            return min(self.asks)
 
     def spread(self):
         # TODO
-        raise NotImplementedError("write spread")
+        if (not self.bids or not self.asks):
+            return None
+        return self.best_ask()-self.best_bid()
 
     def mid(self):
         # TODO
-        raise NotImplementedError("write mid")
-
+        if (not self.bids or not self.asks):
+            return None
+        return (self.best_bid()+self.best_ask())/2
+        
     def depth(self, side, levels=5):
         # TODO
-        raise NotImplementedError("write depth")
+        if side == 'buy':
+            temp_keys = sorted(self.bids ,reverse=True)[:levels]
+            temp = {k : self.bids[k] for k in temp_keys}            
+            output = []
+            for prices in temp:
+                total_qty=0
+                total_orders=0
+                for orders in temp[prices]:
+                    total_orders+=1
+                    total_qty+=orders.qty
+                output.append((prices,total_qty,total_orders))
+            return output
+        else:
+            temp_keys = sorted(self.asks ,reverse=False)[:levels]
+            temp = {k : self.asks[k] for k in temp_keys}            
+            output = []
+            for prices in temp:
+                total_qty=0
+                total_orders=0
+                for orders in temp[prices]:
+                    total_orders+=1
+                    total_qty+=orders.qty
+                output.append((prices,total_qty,total_orders))
+        return output
+        
 
     # ---------------- 2. matching ----------------
 
     def _crosses(self, order, level_price):
         # TODO
-        raise NotImplementedError("write _crosses")
-
+        if order.price is None:
+            return True
+        else:
+            if order.side == 'buy':
+                return order.price>=level_price
+            else:
+                return order.price<=level_price
+    
     def _match(self, order):
         # TODO
-        raise NotImplementedError("write _match")
+        opp_side = self._book_side('sell' if order.side == 'buy' else 'buy')
+        while order.qty >0 and opp_side:
+            best_price = min(opp_side) if order.side == "buy" else max(opp_side)
+            if not self._crosses(order, best_price):
+                break
+            total_qty = sum(ord.qty for ord in opp_side[best_price])
+            fill = min(total_qty,order.qty)
+            temp = self.allocate(opp_side[best_price],fill)
+            for orders,quan in temp:
+                self._record_trade(order,orders,quan)
+                order.qty-=quan
+                orders.qty-=quan
+                if orders.qty == 0:
+                    opp_side[best_price].remove(orders)
+                    del self.orders[orders.id]
+            if not opp_side[best_price]:
+                del opp_side[best_price]                        
+        return None
+
 
     def allocate(self, queue, qty):
         # Nothing to write here: FIFOBook and ProRataBook each have their own allocate.
@@ -124,21 +182,36 @@ class OrderBook:
         if tif != "GTC":   # keep this line until you try the optional IOC/FOK extra
             raise NotImplementedError("optional: IOC and FOK orders")
         # TODO
-        raise NotImplementedError("write add_limit")
+        new = self._new_order(trader,side,price,qty)
+        self._match(new)
+        if new.qty>0:
+            self._rest(new)
+        return new.id
 
     def add_market(self, trader, side, qty):
         # TODO
-        raise NotImplementedError("write add_market")
+        new = self._new_order(trader,side,None,qty)
+        self._match(new)
+        return qty - new.qty
 
     # ---------------- 4. cancel and the trade log ----------------
 
     def cancel(self, order_id):
         # TODO
-        raise NotImplementedError("write cancel")
+        if order_id in self.orders:
+            Ord = self.orders[order_id]
+            Ord_side = self._book_side(Ord.side)
+            Ord_side[Ord.price].remove(Ord)
+            if not Ord_side[Ord.price]:
+                del Ord_side[Ord.price] 
+            del self.orders[order_id]
+            return True
+        else:
+            return False
 
     def trades_df(self):
         # TODO
-        raise NotImplementedError("write trades_df")
+        return pd.DataFrame(self.trades,columns= TRADE_COLUMNS)
 
     # ---------------- optional ----------------
 
@@ -152,15 +225,40 @@ class FIFOBook(OrderBook):
 
     def allocate(self, queue, qty):
         # TODO (step 3)
-        raise NotImplementedError("write FIFOBook.allocate")
+        output = []
+        if qty==0:
+            return output
+        for orders in queue:
+            if orders.qty<=qty:
+                output.append((orders,orders.qty))
+                qty-=orders.qty
+                if qty<=0:
+                    break
+            else:
+                output.append((orders,qty))
+                qty=0
+                break
+        return output
 
 
 class ProRataBook(OrderBook):
     """Pro-rata: at the same price, fills are split in proportion to order size."""
 
     def allocate(self, queue, qty):
-        # TODO (step 5)
-        raise NotImplementedError("write ProRataBook.allocate")
+            # TODO (step 5)
+            output = []
+            if qty == 0:
+                return output
+            total_size = sum(ord.qty for ord in queue)
+            left_shares = qty - sum(ord.qty * qty // total_size for ord in queue)
+            for ord in queue:
+                shares = ord.qty * qty // total_size
+                if left_shares > 0:
+                    shares += 1
+                    left_shares -= 1
+                if shares > 0:
+                    output.append((ord, shares))
+            return output
 
 
 def call_auction(orders):

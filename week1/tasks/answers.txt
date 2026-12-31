@@ -2,12 +2,20 @@ Week 1 experiment: your answers ✍️
 Run  python week1/tasks/experiment.py  first, then answer in a few lines each.
 
 1. In the FIFO vs pro-rata example, who got the most shares under each rule? Why?
+ 
+   In FIFO Kim got the most number of shares whereas in pro-rata Raj was the one who got most shares.Because in FIFO if price is same then trade is done according to time on which order is placed ,so Kim placed order before Raj so he got his order completed before Raj's order started filling whereas in pro-rata trade depends on your order's size which was larger for Raj , so he got more shares.
 
 2. If you were Ann (early, small order), which market would you rather trade in? And Raj (late, big order)?
    What would each of you change about your orders if the market switched to the other rule?
 
+   if I was Ann I would trade in a FIFO based market whereas if I was Raj I would trade in pro-rata based market.in case of Ann if the market switched then I would place larger orders than what I need to capture the requiredsize of market to get desired shares. In Raj's case I would place the orders early to increase my chance to get orders fulfilled.
+
 3. Under pro-rata, Raj gets more shares just by posting a bigger order. What could go wrong if
    everyone did that? (Think: what if Raj only really wanted 20 shares, but posted 60?)
 
+   This would led to a large amount of exegerated orders in the market leading to a large fake volumeand the cancellation rate of orders will also be high. This may cause lose to those who post genuine ordersand fake volume can make the price deviate from its true value.
+
 4. Harris's nine orders give exactly the same fills in both books. Look at the book after each order
    (python week1/tools/demo.py --step). Why didn't the rule make any difference here?
+
+   both rules differ in results only when there are more than 1 orders at the best price and the incoming order is not sufficient to fill the orders partially at that price(i.e all existing orders at that price will not be fulfilled) in this example that only happens on 10:09 when both rule can create a difference but only sell order for 1 share was there which gave same trade by both rules. So here kind of coincidently both rules give the same results.  

@@ -19,13 +19,22 @@ from orders_data import FIFO_VS_PRORATA, HARRIS_ORDERS, submit
 def fills_by_trader(df):
     """Shares traded by each trader, buying or selling, as a dict."""
     # TODO
-    raise NotImplementedError("write fills_by_trader")
-
-
+    output ={}
+    for i in range(len(df)):
+        buyer = df.iloc[i]["buyer"]
+        seller = df.iloc[i]["seller"]
+        output[buyer] = output.get(buyer,0) + df.iloc[i]["qty"]
+        output[seller] = output.get(seller,0) + df.iloc[i]["qty"]
+    return output
 def run_both(orders):
     """The same orders through a fresh FIFOBook and a fresh ProRataBook: (fifo_fills, prorata_fills)."""
     # TODO
-    raise NotImplementedError("write run_both")
+    fifo_fills = FIFOBook()
+    prorata_fills = ProRataBook()
+    for order in orders:
+        submit(fifo_fills,order)
+        submit(prorata_fills,order)
+    return (fills_by_trader(fifo_fills.trades_df()),fills_by_trader(prorata_fills.trades_df()))
 
 
 if __name__ == "__main__":
